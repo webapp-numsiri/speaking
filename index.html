@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 2 Speaking Quiz Studio — Version 25.0.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="css/main.css?v=2500001" rel="stylesheet"><link href="css/mobile.css?v=2500001" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest">
+
+</head>
+<body>
+<div class="app-shell">
+<div id="boot25" role="alert">กำลังเปิดระบบ 25.0.0 หากค้างให้ตรวจอินเทอร์เน็ตแล้ว <button onclick="location.reload()">ลองใหม่</button></div><div role="status" id="vStatus"></div>
+  <!-- HEADER -->
+  <header class="hero">
+    <div>
+      <div class="hero-badges">
+        <span class="pill-meta pill-course en">ENGLISH 2 · LI101002</span>
+        <span class="pill-meta pill-exam">15 อาชีพ · เตรียม 30 วิ · พูด 1 นาที</span>
+        <span class="pill-meta" id="appVersion" style="background:var(--surface-soft);color:var(--ink-muted);border:1px solid var(--line);">v25.0.0</span>
+        <button type="button" class="btn btn-sm" id="btnHowTo">❓ วิธีใช้</button>
+        <button type="button" class="btn btn-sm" id="btnOffline">📶 เตรียมใช้แบบไม่มีเน็ต</button><button class="btn btn-sm" id="health">ตรวจเครื่อง / แจ้งปัญหา</button>
+<button class="btn btn-sm" id="versions">ตรวจรุ่น</button>
+      </div>
+      <h1>Unit 2 Speaking Quiz Studio</h1>
+      <p>เวอร์ชันนักศึกษาฝึกซ้อม — โครงสร้าง B1 แบบท่องจำชุดเดียว (134–143 คำ) พร้อมเสียงอ่าน ช่องโยงคำอธิบาย และตัวช่วยซ้อมพูด</p>
+    </div>
+    <div class="hero-stats">
+      <div class="mini-stat"><strong>15</strong><span>อาชีพทางการ</span></div>
+      <div class="mini-stat"><strong>8 + A</strong><span>ช่องที่ต้องเติม</span></div>
+      <div class="mini-stat"><strong>~1 นาที</strong><span>เป้าหมายการพูด</span></div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav class="nav-tabs" aria-label="เมนูหลัก">
+    <button class="nav-tab active" data-tab="study"><span class="tab-num">1</span>เรียนรู้ &amp; เชื่อมโยง</button>
+    <button class="nav-tab" data-tab="cloze"><span class="tab-num">2</span>ฝึกซ่อนคำตอบ</button>
+    <button class="nav-tab" data-tab="exam"><span class="tab-num">3</span>พร้อมสอบพูด</button>
+    <button class="nav-tab" data-tab="practice"><span class="tab-num">4</span>ซ้อมพูด &amp; ประเมิน</button>
+  </nav>
+
+  <!-- SHARED JOB PICKER (visible in Study & Cloze) -->
+  <section class="card job-picker-card" id="sharedJobPicker">
+    <div class="job-picker-head">
+      <h2>เลือกอาชีพจาก 15 หัวข้อสอบจริง (Unit 2: Jobs in the Future)</h2>
+      <span id="currentJobSummary">กำลังดู: Doctors &amp; Physicians</span>
+    </div>
+    <div class="jobs-grid" id="jobsGrid"></div>
+  </section>
+
+  <!-- SHARED AUDIO PLAYER (visible in Study & Cloze) -->
+  <div class="audio-bar" id="sharedAudioBar">
+    <div class="audio-group">
+      <button class="btn btn-primary btn-sm" id="btnPlayAll">▶ ฟังทั้งบท</button>
+      <button class="btn btn-sm" id="btnPauseTts" disabled>⏸ พัก</button>
+      <button class="btn btn-sm" id="btnStopTts" disabled>⏹ หยุด</button>
+      <div class="tts-status" id="ttsStatus"><span class="pulse-dot" id="ttsDot"></span><span id="ttsStatusText">พร้อมเล่นเสียง</span></div>
+    </div>
+    <div class="audio-group">
+      <div class="voice-seg" role="group" aria-label="เลือกเพศเสียง">
+        <button id="genderFemale" class="active">♀ เสียงผู้หญิง</button>
+        <button id="genderMale">♂ เสียงผู้ชาย</button>
+      </div>
+      <select class="voice-select" id="voiceSelect" title="เลือกเสียงอังกฤษในเครื่อง"></select>
+      <div class="speed-wrap">
+        <span>ความเร็ว:</span>
+        <input type="range" aria-label="ความเร็วเสียง" id="speedSlider" min="0.7" max="1.15" step="0.02" value="0.88">
+        <strong id="speedLabel" class="en">0.88x</strong>
+        <button class="speed-pill" data-speed="0.78">ช้า</button>
+        <button class="speed-pill active" data-speed="0.88">ปานกลาง</button>
+        <button class="speed-pill" data-speed="1.0">ปกติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: STUDY & CONNECT -->
+  <section class="panel active" id="panel-study">
+    <div class="card gram-cards" id="gramCards">
+      <strong id="gramHeading" style="font-size:1rem;">📘 ไวยากรณ์ที่ต้องใช้ในการสอบ</strong>
+      <p>ใช้ให้ได้ทั้ง 2 แบบ โจทย์ไม่ได้กำหนดจำนวนครั้ง กดดูก่อนเริ่มท่องบท</p>
+      <div class="gram-pair">
+        <details class="gram-card" id="gramCard-rel"><summary><span class="g-tag g-tag-rel">Relative clause</span><small>บอกว่าเป็นคนหรือสิ่งของแบบไหน</small><span class="en">people <b class="gw gw-rel">who</b> help sick people</span></summary><div class="lesson-box"></div></details>
+        <details class="gram-card" id="gramCard-wh"><summary><span class="g-tag g-tag-wh">Noun clause</span><small>ใช้ Wh- หรือ that แบบใดแบบหนึ่งก็ได้</small><span class="en">explain <b class="gw gw-wh">why</b> this change is happening · reason is <b class="gw gw-th">that</b> people live longer</span></summary><div class="lesson-box"></div></details>
+      </div>
+    </div>
+    <div class="connector-stage" id="connectorStage">
+      <svg class="connector-svg" id="connectorSvg" aria-hidden="true"></svg>
+
+      <!-- Script Left -->
+      <div class="card script-card" id="scriptCard">
+        <div class="script-head">
+          <div class="script-title">
+            <div class="big-icon" id="studyIcon">🩺</div>
+            <div>
+              <h3 id="studyJobTitle">Doctors &amp; Physicians</h3>
+              <p id="studyJobThai">แพทย์ / หมอ · เวอร์ชันพร้อมสอบ (แก้ความสอดคล้องแล้ว)</p>
+            </div>
+          </div>
+          <div class="script-tools">
+            <button class="btn btn-sm active" id="btnLineFocus" style="border-color:var(--primary);color:var(--primary-dark);background:var(--primary-soft);">เน้นทีละข้อ</button>
+            <button class="btn btn-sm" id="btnLineAll">แสดงเส้นทั้งหมด</button>
+            <button class="btn btn-sm" id="btnFontDec">A-</button>
+            <button class="btn btn-sm" id="btnFontInc">A+</button>
+            <button class="btn btn-sm" id="btnCopyScript">คัดลอกบท</button>
+          </div>
+        </div>
+
+        <div class="meta-row" id="studyMetaRow"></div>
+        <div id="studySections"></div>
+        <div class="pron-tip-box" id="pronTipBox"></div>
+
+        <div class="mobile-inspector" id="mobileInspector">
+          <span class="slot-circle" id="mobCircle" style="background:var(--primary);">A</span>
+          <div>
+            <div id="mobTh" style="font-weight:700;line-height:1.3;"></div>
+            <div id="mobVal" style="font-size:0.78rem;color:#CBD5E1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explanation Right -->
+      <aside class="card explain-panel" id="explainPanel">
+        <h4>คำอธิบายช่องที่เติมลงไป (Version 3)</h4>
+        <p class="explain-hint">วางเมาส์หรือคลิกที่วงกลม <strong>[A], [1–8]</strong> หรือการ์ดด้านล่าง เพื่อดูเส้นโยงความหมาย</p>
+        <div class="explain-list" id="explainList"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: CLOZE & TEMPLATE -->
+  <section class="panel" id="panel-cloze">
+    <div class="card">
+      <div class="script-head">
+        <div>
+          <h3 style="margin:0;font-size:1.12rem;">ฝึกจำบทพูด &amp; เทมเพลตเปล่า (Version 3)</h3>
+          <p style="margin:2px 0 0;font-size:0.84rem;color:var(--ink-muted);">สลับซ่อนคีย์เวิร์ดเพื่อฝึกนึก หรือดูโครงสร้างเปล่าแบบ 1 เวอร์ชันที่ใช้ได้กับทุกอาชีพ</p>
+        </div>
+        <div class="script-tools">
+          <button class="btn btn-sm btn-primary" id="btnClozeHideAll">ซ่อนคำทั้งหมด</button>
+          <button class="btn btn-sm" id="btnClozeShowAll">เฉลยทั้งหมด</button>
+          <button type="button" class="btn btn-sm" data-lesson-open="rel">📘 ดูไวยากรณ์</button>
+          <button class="btn btn-sm" id="btnToggleOverview">ตารางคีย์เวิร์ดทั้ง 15 อาชีพ</button>
+        </div>
+      </div>
+
+      <div class="seg-bar" style="max-width:520px;">
+        <button class="active" data-cloze-mode="fill">ฝึกซ่อนคีย์เวิร์ด (<span id="clozeJobName">doctors</span>)</button>
+        <button data-cloze-mode="template">ดูเทมเพลตท่องจำเปล่า (ทุกอาชีพ)</button>
+      </div>
+
+      <div id="clozeFillView">
+        <div class="meta-row" style="margin-bottom:10px;">
+          <span class="meta-tag">คลิกช่องสี ๆ เพื่อเฉลยหรือซ่อนกลับ · เปิดเฉลยแล้ว <strong id="clozeCount">0 / 12</strong> ช่อง</span>
+        </div>
+        <div id="clozeSections"></div>
+      </div>
+
+      <div id="clozeTemplateView" style="display:none;">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <button class="btn btn-sm" id="btnCopyTemplate">คัดลอกเทมเพลตเปล่า</button>
+        </div>
+        <div class="template-box" id="templateBox"></div>
+      </div>
+
+      <div id="overviewSection" style="display:none;margin-top:18px;">
+        <h4 style="margin:0 0 8px;">สรุปคีย์เวิร์ด [A] และ [1]–[8] ครบทั้ง 15 อาชีพ</h4>
+        <div class="overview-table-wrap">
+          <table class="data-table" id="overviewTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EXAM SIMULATOR -->
+  <section class="panel" id="panel-exam">
+    <div class="exam-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:1.12rem;">จำลองห้องสอบจริง (สุ่ม 2 เลือก 1)</h3>
+          <span class="pill-meta pill-exam">น้ำหนัก 5% · 10 คะแนน</span>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-soft);">กดสุ่ม 2 อาชีพจาก 15 หัวข้อ แล้วคลิกเลือก 1 อาชีพที่มั่นใจที่สุด — ในห้องสอบจริงเวลาเตรียม 30 วินาทีนับรวมช่วงเลือกหัวข้อด้วย</p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="btn btn-primary" id="btnDrawTwo">🎲 สุ่ม 2 อาชีพ</button>
+          <select id="examManualSelect" class="voice-select" style="max-width:230px;padding:8px 10px;font-size:0.84rem;" title="หรือเลือกอาชีพเองเพื่อซ้อม"></select>
+          <button class="btn btn-sm" id="btnExamReset">รีเซ็ต</button>
+        </div>
+
+        <div class="draw-cards" id="drawCards">
+          <div class="draw-card placeholder">
+            <div class="dc-icon">❓</div>
+            <div class="dc-th">กดปุ่ม “สุ่ม 2 อาชีพ” ด้านบน</div>
+          </div>
+          <div class="draw-card placeholder">
+            <div class="dc-icon">❓</div>
+            <div class="dc-th">หรือเลือกอาชีพเองจากรายการ</div>
+          </div>
+        </div>
+
+        <div class="rule-banner">
+          <strong>กฎการสอบจริง:</strong> ห้ามจดโน้ต ห้ามดูโทรศัพท์หรือหน้าจอระหว่างเตรียมและพูด (อ่านจากโน้ต/หน้าจอได้ <strong>0 คะแนน</strong>) — ฟีเจอร์เปิดสคริปต์ด้านขวาไว้ใช้เฉพาะตอน<strong>ฝึกซ้อม</strong>เท่านั้นครับ
+        </div>
+
+        <!-- Requested feature: Toggle view script in Exam mode -->
+        <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:0.93rem;">ตัวช่วยเปิดดูสคริปต์ขณะฝึกในหน้านี้</strong>
+            <button type="button" class="btn btn-sm" id="btnExamGram" data-lesson-open="rel">📘 ดูไวยากรณ์</button>
+            <button class="btn btn-sm" id="btnExamPlayTts" disabled>▶ ฟังเสียงตัวอย่าง</button>
+          </div>
+          <div class="seg-bar" id="examScriptToggle">
+            <button class="active" data-exam-script="hidden">🙈 ปิดสคริปต์ (เหมือนสอบจริง)</button>
+            <button data-exam-script="full">📄 เปิดดูสคริปต์แบบเต็ม</button>
+            <button data-exam-script="cloze">🧩 เปิดดูแบบซ่อนส่วนที่เติมเอง</button>
+          </div>
+          <div id="examScriptBox"></div>
+        </div>
+      </div>
+
+      <!-- Timer Panel -->
+      <div class="card">
+        <div class="timer-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:0.84rem;font-weight:700;color:var(--ink-soft);" id="examSelectedBadge">ยังไม่ได้เลือกอาชีพ</span>
+            <label style="font-size:0.78rem;color:var(--ink-muted);display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="chkExamChime" checked> เสียงเตือน
+            </label>
+          </div>
+          <div class="timer-ring-wrap">
+            <svg width="158" height="158" viewBox="0 0 158 158">
+              <circle cx="79" cy="79" r="68" fill="none" stroke="#E2E8F0" stroke-width="11"/>
+              <circle id="timerRing" cx="79" cy="79" r="68" fill="none" stroke="#2563EB" stroke-width="11"
+                      stroke-linecap="round" stroke-dasharray="427.26" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-center">
+              <div class="timer-digits" id="timerDigits">00:30</div>
+              <div class="timer-phase" id="timerPhase">รอเริ่ม</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px;">
+            <button class="btn btn-primary btn-sm" id="btnStartPrep">⏱ เริ่มเตรียม 30 วิ</button>
+            <button class="btn btn-teal btn-sm" id="btnStartSpeak">🎙 เริ่มพูด 1 นาที</button>
+            <button class="btn btn-soft-rose btn-sm" id="btnStopTimer" disabled>⏹ หยุด</button>
+          </div>
+
+          <div class="bracket-bar" id="examBracketBar">
+            <div class="bracket-step" data-br="short">&lt; 40 sec<br>สั้นไป</div>
+            <div class="bracket-step" data-br="near">40–55 sec<br>ใกล้เป้า</div>
+            <div class="bracket-step" data-br="target">~1 min<br>เป้าหมาย 🎯</div>
+            <div class="bracket-step" data-br="long">&gt; 1:15<br>ยาวเกิน</div>
+          </div>
+        </div>
+
+        <div style="background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:12px;">
+          <strong style="font-size:0.88rem;">ลำดับสิ่งที่ต้องนึกใน 30 วินาที</strong>
+          <ul style="margin:6px 0 0;padding-left:18px;font-size:0.83rem;color:var(--ink-soft);">
+            <li><strong>WHAT:</strong> ชื่ออาชีพ + หน้าที่หลัก + ตัวอย่างงานจริง</li>
+            <li><strong>HOW:</strong> เครื่องมือใหม่ + งานเบาที่ทำแทน + งานที่คนทำมากขึ้น + สิ่งที่เทคโนโลยียังทำไม่ได้</li>
+            <li><strong>WHY:</strong> เหตุผลที่ต้องใช้เครื่อง + สถานที่ทำงานจริงที่ใช้แล้ว</li>
+            <li><strong>ENDING:</strong> สรุปการใช้เทคโนโลยีคู่กับทักษะมนุษย์ + Thank you</li>
+            <li><strong>ไวยากรณ์:</strong> <span class="en">people <b class="gw gw-rel">who</b>… · tools <b class="gw gw-rel">that</b>… · explain <b class="gw gw-wh">why</b>… · learn <b class="gw gw-wh">how to</b>… · reason is <b class="gw gw-th">that</b>…</span></li>
+          </ul>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" id="btnGoPracticeFromExam">นำอาชีพนี้ไปซ้อมอัดเสียง &amp; เช็กเบื้องต้น →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: NON-AI PRACTICE CHECKER -->
+  <section class="panel" id="panel-practice">
+    <div><strong class="eval-head" id="evalHeading">ใครเป็นคนให้คะแนน</strong></div>
+    <div class="seg-bar eval-seg" id="evalSeg">
+      <button type="button" class="active" data-eval="self">🧑 ประเมินตนเอง</button>
+      <button type="button" data-eval="peer">👥 เพื่อนประเมิน</button>
+      <button type="button" data-eval="teacher">👩‍🏫 ผู้สอนประเมิน</button>
+    </div>
+    <button type="button" class="btn btn-sm desk-back" id="btnDeskBack">🖥 ใช้หน้าจอสอบแบบจอเดียว</button>
+    <div class="card job-step self-only" id="jobStep"><div class="vtools"><button id="test25" class="btn btn-sm">ทดสอบกล้องและไมค์ 3.5 วิ</button><select id="quality25" aria-label="คุณภาพวิดีโอ"><option value="720">มาตรฐาน 720p</option><option value="480">ประหยัด 480p</option><option value="1080">ละเอียด 1080p</option></select>
+<label><input style="width:auto!important" type="checkbox" autocomplete="off" id="backup25"> เก็บสำเนาคลิปที่อัดเพิ่มในเครื่องส่วนตัว (ผู้ใช้โปรไฟล์เดียวกันเปิดได้)</label><button id="restore25" class="btn btn-sm">คลิปสำรองในเครื่อง</button></div><div id="check25" role="status"></div>
+      <label for="practiceJobSelect" style="font-weight:700;font-size:1rem;">ขั้นที่ 1 · เลือกอาชีพที่จะพูด</label>
+      <select id="practiceJobSelect"></select>
+      <input type="text" aria-label="ชื่ออาชีพอื่น" id="otherJobInput" class="en" maxlength="40" placeholder="พิมพ์ชื่ออาชีพภาษาอังกฤษ เช่น chefs" style="display:none;">
+    </div>
+
+    <div class="card teacher-only" id="roomCard" style="margin-bottom:14px;">
+      <strong class="eval-head" id="roomHeading">เตรียมห้องสอบ</strong>
+      <div class="room-tools">
+        <select id="roomSelect" class="voice-select" aria-label="เลือก Section"></select>
+        <button type="button" class="btn" id="btnRoomLists">📋 ใส่รายชื่อ</button>
+        <button type="button" class="btn" id="btnRoomEdit">✏️ คิวและรายชื่อห้องนี้</button>
+        <button type="button" class="btn" id="btnRoomFolder">📁 เลือกโฟลเดอร์</button>
+        <button type="button" class="btn" id="btnRoomTest">🧪 ทดสอบเครื่อง</button>
+        <button type="button" class="btn" id="btnRoomOffline">📶 เตรียมใช้แบบไม่มีเน็ต</button>
+      </div>
+      <label class="listen-row" id="roomListen"><input type="checkbox" data-listen checked><span>ฟังสดระหว่างสอบ เพื่อให้ผลตรวจขึ้นทันทีหลังพูดจบ (ปิดได้ ผลจะขึ้นหลังทำ captions แทน)</span></label>
+      <div class="room-safe" id="roomSafe" role="status"></div>
+      <div class="room-where" id="roomWhere"></div>
+      <div class="room-line" id="roomNoteRow"><span id="roomNote"></span></div>
+    </div>
+
+    <div class="card teacher-only" id="queueCard" style="margin-bottom:14px;">
+      <strong class="eval-head" id="queueHeading">รายชื่อและคิว captions</strong>
+      <div class="queue-tools">
+        <button type="button" class="btn" id="btnRoomRedo">✨ ทำ captions ที่ค้างทั้งหมด</button>
+        <button type="button" class="btn" id="btnSpots">🎧 ตรวจจุดน่าสงสัยทั้งห้อง</button>
+        <button type="button" class="btn" id="btnApproveAll">✅ อนุมัติทั้งหมด</button>
+        <button type="button" class="btn" id="btnRoomCsv">⬇ คะแนนทั้งห้อง (CSV)</button>
+        <button type="button" class="btn" id="btnRoomReport">📄 รายงานทั้งห้อง (PDF)</button>
+        <button type="button" class="btn" id="btnRoomZip">⬇ ใบรายงานทุกคน (PDF)</button>
+        <button type="button" class="btn" id="btnBook">📒 สมุดคำ</button>
+      </div>
+      <label class="listen-row"><input type="checkbox" id="chkAuto"><span>อนุมัติให้เองเมื่อทำ captions เสร็จ (ไม่ต้องกดทีละคน)</span></label>
+      <label class="listen-row" id="laterRow"><input type="checkbox" id="chkLater"><span>ทำงานหนักหลังสอบ (ระหว่างสอบเก็บแค่ต้นฉบับ แล้วฟังซ้ำและทำวิดีโอเมื่อสอบครบ)</span></label>
+      <label class="look-row" id="asrRow">ตัวฟังซ้ำหลังพูด <select class="voice-select" id="asrPick"><option value="base">เร็ว (โหลดครั้งแรก 81 MB)</option><option value="small">แม่นขึ้น แต่ช้ากว่าหลายเท่า (253 MB) · ทดลอง</option></select></label>
+      <label class="look-row" id="signsRow" style="display:none;"><input type="checkbox" id="signsOn"> ให้ Chrome ใส่จุดและจุลภาคในข้อความสด <small>(ทดลอง ลองก่อนวันสอบ)</small></label>
+      <div class="room-line" id="roomCountRow"><strong id="roomCount"></strong></div>
+      <div id="roomTable"></div>
+      <div class="time-help"><strong>เวลาสอบ</strong> นับจากตอนกดเริ่มพูดถึงตอนกดหยุด จึงตรงกับช่องเวลาพูด<br><strong>เวลาอนุมัติ</strong> บันทึกตอนกดอนุมัติ ถ้าแก้คะแนนหรือ captions ทีหลัง ต้องอนุมัติใหม่ และเวลาจะเปลี่ยนตาม</div>
+    </div>
+
+    <div class="card info-step" id="infoStep">
+      <div class="info-head"><strong id="infoHeading">ขั้นที่ 2 · ข้อมูลผู้พูด (ขึ้นบนวิดีโอ)</strong>
+        <label class="info-switch rec-only" id="infoSwitch"><input type="checkbox" data-info-on checked> แสดงแถบข้อมูลบนวิดีโอ</label></div>
+      <div class="info-fields"></div>
+      <label class="evaluator-row live-only" id="evalRow"><span id="evaluatorLabel"></span><input type="text" id="evaluatorInput" maxlength="60" autocomplete="off"></label>
+      <div class="info-foot self-only"><span>หัวข้อ: <strong id="infoTopic" class="en"></strong></span>
+        <label><input type="checkbox" id="infoKeep"> จำไว้ในเครื่องนี้ (อย่าติ๊กถ้าใช้เครื่องร่วมกัน)</label>
+        <button type="button" class="btn btn-sm" id="btnInfoClear">ล้างข้อมูล</button></div>
+    </div>
+
+    <p class="step-label self-only">ขั้นที่ 3 · จะพูดแบบไหน (วิเคราะห์โครงสร้างให้เหมือนกันทุกแบบ)</p>
+    <div class="seg-bar self-only" id="practiceSourceSeg">
+      <button class="active" data-src="app">ใช้บทในแอป</button>
+      <button data-src="custom">ใช้บทของฉันเอง</button>
+      <button data-src="free">พูดสด ไม่มีบท</button>
+    </div>
+
+    <div class="practice-grid">
+      <!-- Left: Controls & Script Input -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card live-only" id="liveCard">
+          <div class="now-person teacher-only" id="nowPerson"></div>
+          <strong class="eval-head" id="liveHeading">ขั้นที่ 2 · หัวข้อและเวลา</strong>
+          <div class="live-tools">
+            <button type="button" class="btn btn-primary" id="btnLiveDraw">🎲 สุ่ม 2 หัวข้อ</button>
+            <select id="liveSelect" class="voice-select" aria-label="เลือกหัวข้อเอง"></select>
+          </div>
+          <div class="draw-cards" id="liveCards"></div>
+          <div class="live-clock" id="liveClock" data-tone="idle">
+            <div class="timer-digits" id="liveDigits">00:30</div>
+            <div class="timer-phase" id="livePhase">เตรียม 30 วิ</div>
+            <div class="live-actions">
+              <button type="button" class="btn" id="btnLivePrep">⏱ เตรียม 30 วิ</button>
+              <button type="button" class="btn btn-teal" id="btnLiveSpeak">🎙 เริ่มพูด</button>
+              <button type="button" class="btn btn-soft-rose" id="btnLiveStop" disabled>⏹ พูดจบ</button>
+            </div>
+            <div class="bracket-bar" id="liveBracket">
+              <div class="bracket-step" data-br="short">&lt; 40 วิ<br>สั้นไป</div><div class="bracket-step" data-br="near">40–55 วิ<br>ใกล้เป้า</div>
+              <div class="bracket-step" data-br="target">~1 นาที<br>เป้าหมาย 🎯</div><div class="bracket-step" data-br="long">&gt; 1:15<br>ยาวเกิน</div>
+            </div>
+          </div>
+          <div class="live-rec">อัดไว้ด้วยไหม (ไม่จำเป็น)
+            <div class="seg-bar" id="liveRecSeg"><button type="button" class="active" data-rec="none" id="recNone">ไม่อัด</button><button type="button" data-rec="audio">🎙 เสียง</button><button type="button" data-rec="video">🎥 วิดีโอ</button></div>
+            <label class="listen-row teacher-only" id="keepRow"><input type="checkbox" id="chkKeep" checked><span><strong>เก็บเสียงไว้ฟังซ้ำ</strong> เมื่อเลือก “ฟังสด” (ราว 1 MB ต่อคน เก็บในโฟลเดอร์ ไม่ทำวิดีโอ) ผู้พูดไม่ยินยอมให้เอาติ๊กออก</span></label>
+            <button type="button" class="btn btn-sm" id="btnLiveCam" data-camsize style="margin-top:8px;"></button>
+            <button type="button" class="btn btn-sm" id="btnLiveUpload" style="margin-top:8px;">📁 อัปโหลดวิดีโอที่มีแล้ว</button>
+            <label class="listen-row"><input type="checkbox" data-listen checked><span>ฟังสดเพื่อทำผลตรวจ · เสียงถูกส่งไปถอดคำที่บริการของเบราว์เซอร์ (เช่น Google) ควรแจ้งผู้พูดก่อน</span></label>
+          </div>
+        </div>
+        <div class="card rec-only">
+          <div class="self-only" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1.05rem;">ขั้นที่ 4 · พูดสด หรืออัปโหลดวิดีโอ</h3>
+            <select aria-label="สำเนียง" id="recLang" class="voice-select" style="max-width:165px;">
+              <option value="en-US">สำเนียง US (en-US)</option>
+              <option value="en-GB">สำเนียง UK (en-GB)</option>
+            </select>
+          </div>
+
+          <!-- Source-specific area -->
+          <div id="srcAppBox" style="margin-bottom:12px;">
+            <label style="font-size:0.8rem;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:4px;">บทต้นแบบ:</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btnPracticePeekToggle">ซ่อนบทขณะพูด</button>
+              <button class="btn btn-sm" id="btnPracticePlayModel">▶ ฟังต้นแบบ</button>
+            </div>
+            <div id="practiceModelPreview" style="margin-top:8px;padding:10px 12px;border-radius:11px;background:var(--surface-soft);border:1px solid var(--line);font-size:0.86rem;line-height:1.7;color:var(--ink-soft);" class="en"></div>
+          </div>
+
+          <div id="srcCustomBox" style="display:none;margin-bottom:12px;">
+            <label style="font-size:0.8rem;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:4px;">วางบทพูดภาษาอังกฤษที่คุณเตรียมมาเอง:</label>
+            <textarea class="studio-ta en" aria-label="บทพูดของฉัน" id="customScriptInput" placeholder="เช่น First, I want to talk about doctors. They play an important role..."></textarea>
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;" id="customScriptCount">0 คำ (เป้าหมายซ้อม ~100–140 คำ สำหรับ 1 นาที)</div>
+          </div>
+
+          <div id="srcFreeBox" class="self-only" style="display:none;margin-bottom:12px;">
+            <div style="padding:10px 12px;border-radius:11px;background:var(--surface-soft);border:1px solid var(--line);font-size:0.84rem;color:var(--ink-soft);">
+              <strong>พูดสดไม่มีบท:</strong> เริ่มอัดหรืออัปโหลดวิดีโอได้เลย ระบบจะจัดสิ่งที่พูดลงโครง WHAT → HOW → WHY → ENDING แล้วบอกจุดดีและจุดที่ควรเพิ่ม
+            </div>
+          </div>
+
+          <!-- Camera Toggle & Live Preview -->
+          <div class="cam-toolbar self-only">
+            <button type="button" class="btn btn-sm" id="btnToggleCam">📷 เปิดกล้อง (อัดวิดีโอ)</button>
+            <button type="button" class="btn btn-sm" id="btnMirrorCam" style="display:none;">🪞 สลับกระจก</button>
+            <button type="button" class="btn btn-sm" id="btnUploadVideo">📁 อัปโหลดวิดีโอ</button>
+            <input type="file" aria-label="เลือกคลิป" id="uploadInput" accept="video/*" style="display:none;">
+            <button type="button" class="btn btn-sm" data-camsize></button>
+            <span class="cam-mode-badge" id="camModeBadge">โหมดอัดเสียงอย่างเดียว</span>
+          </div>
+
+          <div class="cam-preview-wrap" id="cameraPreviewWrap" style="display:none;">
+            <video id="camPreviewVideo" class="mirrored" autoplay playsinline muted></video>
+            <div class="info-overlay" id="camInfoBar" style="display:none;"></div>
+            <button type="button" class="cam-wide-btn" id="btnCamWide">⛶ เต็มจอแนวนอน</button>
+            <div class="cam-strip" id="camStrip"><button type="button" class="cam-out" id="btnCamOut">✕ ย่อ</button><button type="button" class="cam-shoot" id="btnCamShoot">เริ่มอัด</button><span class="cam-time" id="camTime">00:00</span></div>
+            <div class="cam-badge" id="camRecBadge"><span class="cam-dot"></span><span id="camRecBadgeText">PREVIEW</span></div>
+            <div class="cam-caption" id="camLiveCaption">
+              <div class="cam-caption-label">คำบรรยาย real-time · แก้ได้หลังพูดเสร็จ</div>
+              <div class="cam-caption-text en placeholder" id="camLiveCaptionText">กดเริ่มอัดวิดีโอเพื่อเริ่มถอดข้อความที่พูดแบบ real-time...</div>
+            </div>
+          </div>
+
+          <!-- Uploaded video: transcribe, edit captions, export MP4 -->
+<div class="vtools"><button class="btn btn-sm" hidden id="cancel25">ยกเลิกงานประมวลผล</button><span id="probe25" role="status"></span></div>          <div class="upload-panel" id="uploadPanel" style="display:none;">
+            <div class="upload-head">
+              <span id="uploadFileName"></span>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <a class="btn btn-sm" id="btnDownloadClean" href="#" style="display:none;">⬇ ต้นฉบับ (ไม่มี captions)</a>
+                <button type="button" class="btn btn-sm" id="btnCloseUpload">✕ ปิด</button>
+              </div>
+            </div>
+            <div class="upload-stage" id="uploadStage">
+              <video id="uploadPreviewVideo" controls playsinline preload="auto"></video>
+              <div class="info-overlay" id="uploadInfoBar" style="display:none;"></div>
+              <div class="upload-caption en" id="uploadCaption" style="display:none;"></div>
+            </div>
+            <div class="meter-bar" id="uploadProgressWrap" style="display:none;"><div class="meter-fill" id="uploadProgress"></div></div>
+            <div class="status-note" id="uploadStatus" role="status"></div>
+            <button type="button" class="btn btn-sm" id="btnSkipTiming" style="display:none;margin-top:6px;">ข้ามการจับเวลา ใช้เวลาโดยประมาณ</button>
+            <button type="button" class="btn btn-primary make-video" id="btnMakeVideo" style="display:none;">🎬 สร้างวิดีโอ MP4 พร้อม captions</button>
+            <div class="gap-note" id="gapNote" style="display:none;" role="status"></div><div class="vtools"><button class="btn btn-sm" id="accept25">ยืนยันว่าเก็บไฟล์ครบแล้ว</button><button class="btn btn-sm" id="clean25">สร้าง MP4 ไม่ใส่ข้อความ</button><button class="btn btn-sm" id="audio25">เสียง WAV</button>
+<button class="btn btn-sm" data-sub="srt">SRT</button><button class="btn btn-sm" data-sub="vtt">VTT</button><button class="btn btn-sm" data-sub="txt">TXT</button></div>
+            <div id="uploadCueBox" style="display:none;margin-top:10px;">
+              <div class="info-edit" id="infoEdit">
+                <div class="info-head"><strong style="font-size:0.86rem;">แถบข้อมูลด้านบน (แก้ได้ ไม่ต้องอัดใหม่)</strong>
+                  <label class="info-switch"><input type="checkbox" data-info-on checked> แสดงแถบ</label></div>
+                <label style="font-size:0.8rem;font-weight:700;color:var(--ink-soft);">หัวข้อ<select id="infoTopicSelect"></select></label>
+                <div class="info-fields"></div>
+                <div class="info-foot"><span id="infoFile" style="overflow-wrap:anywhere;"></span><span>ถ้าคลิปมีแถบชื่ออยู่แล้ว ให้ปิด “แสดงแถบ”</span></div>
+              </div>
+              <div class="talk-card" id="talkTop"></div>
+              <button type="button" class="btn btn-sm" id="btnHearAgain" style="margin-bottom:10px;">🎧 ฟังซ้ำให้แม่นขึ้น (หาคำที่ควรตรวจ)</button><br>
+              <strong style="font-size:0.84rem;">พิมพ์แก้ captions ทั้งบรรทัด (เว้นว่างเพื่อไม่ให้แสดง)</strong>
+              <div class="cue-tools">
+                <button type="button" class="btn btn-sm" id="btnAddCue">＋ เพิ่มบรรทัดตรงที่เล่นอยู่</button>
+                <button type="button" class="btn btn-sm" id="btnCueEarlier" title="ให้ captions ทุกบรรทัดขึ้นเร็วขึ้น">◀ เร็วขึ้น 0.2 วิ</button>
+                <button type="button" class="btn btn-sm" id="btnCueLater" title="ให้ captions ทุกบรรทัดขึ้นช้าลง">ช้าลง 0.2 วิ ▶</button>
+                <button type="button" class="btn btn-sm" id="btnRetranscribe" title="ใช้ตัวถอดเสียงในเครื่อง ครั้งแรกดาวน์โหลดราว 100 MB">✨ ถอดเสียงใหม่ให้ตรงจังหวะ</button>
+              </div>
+              <div class="cue-list" id="uploadCueList"></div>
+              <button type="button" class="btn" id="btnReanalyze" style="width:100%;margin-bottom:8px;">🔍 วิเคราะห์ซ้ำจาก captions ที่แก้</button>
+              <div class="vidset" data-vidset="top"></div>
+              <button type="button" class="btn btn-primary" id="btnRenderUpload" style="width:100%;">🎬 สร้างวิดีโอ MP4 พร้อม captions</button>
+            </div>
+          </div>
+
+          <!-- Recorder Buttons -->
+          <div class="self-only" style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0 6px;">
+            <button class="btn btn-primary" id="btnRecStart">🎙 เริ่มอัดเสียง &amp; จับเวลา</button>
+            <button class="btn btn-soft-rose" id="btnRecStop" disabled>⏹ หยุดอัด &amp; วิเคราะห์</button>
+            <button class="btn btn-sm" id="btnRecReset">ล้างรอบนี้</button>
+            <span style="margin-left:auto;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.35rem;" id="recClock">00:00</span>
+          </div>
+
+          <div class="meter-bar" id="micRow" title="ระดับเสียงไมโครโฟน"><div class="meter-fill" id="micMeter"></div></div>
+          <div id="recStatusMsg" class="status-note">พร้อมใช้งาน · แนะนำเปิดใน Chrome หรือ Edge เพื่อถอดข้อความภาษาอังกฤษอัตโนมัติ</div>
+
+          <div id="audioPlaybackWrap" style="display:none;margin-top:12px;padding:10px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--line);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.8rem;font-weight:700;">
+              <span>🎧 ฟังเสียงของคุณย้อนหลัง</span>
+              <a id="btnDownloadAudio" class="btn btn-sm" download="speaking-practice.m4a" href="#">ดาวน์โหลดเสียง</a>
+            </div>
+            <audio id="recAudioPlayer" controls style="width:100%;height:38px;"></audio>
+          </div>
+
+          <div id="videoPlaybackWrap" style="display:none;margin-top:12px;padding:10px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--line);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:0.8rem;font-weight:700;">
+              <span id="videoPlaybackLabel">🎬 ดูวิดีโอของคุณย้อนหลัง</span>
+              <a id="btnDownloadVideo" class="btn btn-sm btn-primary" download="speaking-practice-video.mp4" href="#">⬇ ดาวน์โหลดวิดีโอ</a>
+            </div>
+            <video id="recVideoPlayer" controls playsinline style="width:100%;max-height:340px;border-radius:10px;background:#0F172A;display:block;"></video>
+          </div>
+
+          <div id="transcriptBlock" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <label style="font-size:0.8rem;font-weight:700;color:var(--ink-soft);">ข้อความที่ถอดได้ (แก้ไขหรือวางเองเพื่อวิเคราะห์ซ้ำได้):</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                <button class="btn btn-sm" id="btnUseAsCaptions" style="display:none;">↥ ใช้เป็น captions</button>
+                <button class="btn btn-sm" id="btnAnalyzeManual">🔍 วิเคราะห์ซ้ำ</button>
+              </div>
+            </div>
+            <textarea class="studio-ta en" aria-label="ข้อความที่ถอดได้" id="transcriptBox" style="min-height:105px;" placeholder="ข้อความภาษาอังกฤษจากการพูดจะปรากฏที่นี่ (หรือลองวางข้อความเองได้ถ้าไม่ได้เปิดไมค์)"></textarea>
+            <div id="transcriptHint" style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="card" id="kpiBlock">
+          <h3 style="margin:0 0 10px;font-size:1.05rem;">ผลตรวจเบื้องต้นอัตโนมัติ (ไม่ใช้ AI)</h3>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">เวลาพูดจริง</div>
+              <div class="kpi-val" id="kpiTime">00:00</div>
+              <div class="kpi-sub" id="kpiBracket">ยังไม่มีผล</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">จำนวนคำ / ความเร็ว</div>
+              <div class="kpi-val" id="kpiWords">0 คำ</div>
+              <div class="kpi-sub" id="kpiWpm">0 คำ/นาที</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">หยุดเงียบ ≥1.8 วิ / พูดซ้ำ</div>
+              <div class="kpi-val" id="kpiPauses">0 / 0</div>
+              <div class="kpi-sub" id="kpiFillers">คำติดปากที่จับได้: 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" id="kpiCovLabel">ประเด็นที่พูดถึง</div>
+              <div class="kpi-val" id="kpiCoverage">—</div>
+              <div class="kpi-sub" id="kpiCovSub">กดเริ่มอัดหรือกดวิเคราะห์</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btnGoFlow" style="display:none;width:100%;margin-bottom:12px;">🔗 ดูโครงสร้าง จุดดี และจุดที่ควรเพิ่ม</button>
+
+          <div>
+            <strong style="font-size:0.86rem;">เช็กคำเชื่อม / องค์ประกอบสำคัญ</strong>
+            <div class="check-list" id="connectorChecks"></div>
+          </div>
+          <div class="gram-block" id="gramBlock" style="display:none;">
+            <strong style="font-size:0.86rem;">ไวยากรณ์ที่กำหนด</strong>
+            <div class="check-list" id="gramChips"></div>
+            <div id="gramDetail"></div>
+          </div>
+
+          <div id="repeatDetails" style="margin-top:10px;font-size:0.8rem;color:var(--ink-soft);"></div>
+
+          <div class="status-note" style="margin-top:12px;">
+            <strong>ข้อจำกัดของการตรวจแบบไม่ใช้ AI:</strong> ระบบถอดเสียงของเบราว์เซอร์มักตัดคำว่า <em>um / uh</em> ออกเอง และอาจจับเสียงท้ายคำ <em>-s / -ed</em> คลาดเคลื่อนได้ จึง<strong>ไม่สามารถตัดสินคะแนนไวยากรณ์ (Accuracy) และสำเนียง/การเน้นเสียง (Pronunciation) แทนอาจารย์ได้</strong> กรุณาฟังเสียงย้อนหลังแล้วติ๊กประเมินตนเองทางขวาควบคู่กัน
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Official Self-Assessment Rubric -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <h3 id="rubricHeading" style="margin:0;font-size:1.05rem;">แบบประเมินตนเอง (ตามใบ Rubric 10 คะแนน)</h3>
+            <p id="rubricSub" style="margin:2px 0 0;font-size:0.79rem;color:var(--ink-muted);">ฟังเสียงที่อัดไว้ แล้วกดแถบด้านล่างเพื่อเปิดให้คะแนน</p>
+          </div>
+          <span class="pill-meta pill-course self-only">ฝั่งซ้ายใบให้คะแนน</span>
+        </div>
+
+        <details class="rubric-fold" id="foldRubric">
+          <summary>ให้คะแนน 4 หัวข้อ · <span id="rubricSummary"></span></summary>
+          <div id="rubricMount"></div>
+        </details>
+
+        <div id="qcCard" style="border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:var(--surface-soft);margin-top:8px;">
+          <strong style="font-size:0.85rem;">Quick Check — Time &amp; Delivery (สังเกตเวลาและอาการติดขัด)</strong> <span class="hist-sub teacher-only" id="autoNote"></span>
+          <div class="qc-checks" id="qcChecks" >
+            <label><input type="checkbox" data-qc="time_short"> &lt; 40 sec</label>
+            <label><input type="checkbox" data-qc="time_near"> 40–55 sec</label>
+            <label><input type="checkbox" data-qc="time_target"> ~1 min (target)</label>
+            <label><input type="checkbox" data-qc="time_long"> &gt; 1 min 15 sec</label>
+            <label><input type="checkbox" data-qc="fillers"> Too many fillers (um/uh)</label>
+            <label><input type="checkbox" data-qc="pauses"> Long pauses</label>
+            <label><input type="checkbox" data-qc="repeat"> Repetition</label>
+            <label><input type="checkbox" data-qc="stress"> Unclear stress / ending sounds</label>
+          </div>
+          <div class="live-only" style="margin-top:10px;">
+            <strong style="font-size:0.85rem;">องค์ประกอบที่ได้ยิน (ช่วยให้คะแนน Content)</strong>
+            <div class="qc-checks" id="elementChecks">
+              <label><input type="checkbox" data-qc="el_what"> WHAT</label><label><input type="checkbox" data-qc="el_how"> HOW</label><label><input type="checkbox" data-qc="el_why"> WHY</label><label><input type="checkbox" data-qc="el_end"> ENDING</label><label><input type="checkbox" data-qc="el_example"> มีตัวอย่างเจาะจง</label>
+            </div>
+          </div>
+        </div>
+        <div class="gram-rate" id="gramRate">
+          <strong id="gramRateHeading" style="font-size:0.9rem;">ไวยากรณ์ที่กำหนด</strong> <button type="button" class="g-link" data-lesson-open="rel">📘 ดูรูปแบบ</button>
+          <div class="hist-sub">เลือกตามที่ได้ยินจริง ใช้ถูกอย่างน้อย 1 ประโยค เลือก “ใช้ถูก” · ระบบไม่เปลี่ยนคะแนนให้</div>
+          <div class="g-row"><span class="g-tag g-tag-rel">Relative clause</span><div class="g-asks" id="grAsk-rel"></div><span class="g-by" id="grBy-rel"></span><div id="grSys-rel"></div>
+            <div class="g-pick" role="group" aria-label="Relative clause"><button type="button" data-gr="rel" data-v="ok">✓ ใช้ถูก</button><button type="button" data-gr="rel" data-v="bad">◐ ใช้แต่ผิด</button><button type="button" data-gr="rel" data-v="none">✕ ไม่ได้ใช้</button></div></div>
+          <div class="g-row"><span class="g-tag g-tag-wh">Noun clause</span><div class="g-asks" id="grAsk-wh"></div><span class="g-by" id="grBy-wh"></span><div id="grSys-wh"></div>
+            <div class="g-pick" role="group" aria-label="Noun clause"><button type="button" data-gr="wh" data-v="ok">✓ ใช้ถูก</button><button type="button" data-gr="wh" data-v="bad">◐ ใช้แต่ผิด</button><button type="button" data-gr="wh" data-v="none">✕ ไม่ได้ใช้</button></div></div>
+          <div id="gramNote" aria-live="polite"></div>
+        </div>
+        <div class="peer-notes peer-only" id="peerNotes">
+          <label>👍 จุดที่ดี<textarea id="goodInput" maxlength="500" placeholder="เช่น พูดคล่อง สบตาผู้ฟัง"></textarea></label>
+          <label>🔧 ควรปรับ<textarea id="improveInput" maxlength="500" placeholder="เช่น ออกเสียงท้ายคำ -s ให้ชัดขึ้น"></textarea></label>
+        </div>
+
+        <div class="not-peer" id="noteBox" style="margin-top:11px;">
+          <label id="noteLabel" for="selfNoteInput" style="font-size:0.8rem;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:4px;">โน้ตเตือนตัวเองรอบหน้า:</label>
+          <input type="text" id="selfNoteInput" style="width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:8px 11px;font-size:0.85rem;" placeholder="เช่น ระวังออกเสียง patients และหยุดหายใจก่อน But">
+        </div>
+
+        <div class="total-bar">
+          <div id="totalScore">
+            <div style="font-size:0.78rem;color:#CBD5E1;" id="totalLabel">คะแนนประเมินตนเองรวม</div>
+            <div class="total-score-big"><span id="rubricTotal">0</span> <span style="font-size:1.1rem;font-weight:500;color:#94A3B8;">/ 10</span></div>
+            <div style="font-size:0.76rem;color:#CBD5E1;margin-top:2px;" id="rubricBreakdown">Fluency -/3 · Accuracy -/3 · Pronun. -/2 · Content -/2</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-teal" id="btnSaveHistory">💾 บันทึกลงเครื่อง</button>
+            <button type="button" class="btn btn-next live-only" id="btnNextPerson"></button>
+            <button type="button" class="btn btn-sm" id="btnReport" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);">📄 ดูตัวอย่างรายงาน</button><button type="button" id="direct25" class="btn btn-sm">ดาวน์โหลด PDF</button>
+            <button type="button" class="btn btn-sm" id="btnCopyResult" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);">📋 คัดลอกผลประเมิน</button>
+            <button class="btn btn-sm" id="btnResetRubric" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);">ล้างคะแนน</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn live-only" id="btnGoAfter" style="width:100%;margin-top:10px;justify-content:center;">📊 ผลลัพธ์หลังพูด ↓</button>
+
+        <!-- Local History -->
+        <div id="histBox" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:0.9rem;">ผลที่บันทึกในเครื่องนี้</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <select id="histFilter" class="voice-select" aria-label="เลือกแบบประเมินที่จะดู" style="display:none;"><option value="all">ทุกแบบ</option><option value="self">🧑 ตนเอง</option><option value="peer">👥 เพื่อน</option><option value="teacher">👩‍🏫 ผู้สอน</option></select>
+              <button type="button" class="btn btn-sm" id="btnReportAll">📄 รายงานทุกคน</button>
+              <button class="btn btn-sm" id="btnExportHistory">ส่งออก CSV</button>
+              <button class="btn btn-sm btn-soft-rose" id="btnClearHistory">ล้างประวัติ</button>
+            </div>
+          </div>
+          <div id="historyWrap" style="font-size:0.82rem;color:var(--ink-muted);">ยังไม่มีประวัติการซ้อมที่บันทึกไว้</div>
+          <details id="compareModes" class="rubric-fold" style="display:none;margin-top:10px;" open><summary>⚖️ เทียบคะแนน 3 แบบ</summary>
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:6px;">คนเดียวกันและหัวข้อเดียวกันในเครื่องนี้ · F ความคล่อง A ความถูกต้อง P การออกเสียง C เนื้อหา</div>
+            <div class="overview-table-wrap" id="compareTable" style="margin:0 0 12px;"></div></details>
+          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:8px;">ผลอยู่เฉพาะเครื่องนี้ ส่งออก CSV หลังใช้งานทุกครั้ง · เว็บตรวจไม่ได้ว่าใครเป็นผู้สอนจริง คะแนนทางการให้ยึดไฟล์จากเครื่องอาจารย์</div>
+        </div>
+
+        <!-- Word-by-word comparison, for every way of speaking and for uploads -->
+        <div id="diffContainer" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:0.9rem;" id="diffTitle">เทียบคำต่อคำกับบท (ไม่จำเป็นต้องตรงทุกคำ)</strong>
+            <span style="font-size:0.74rem;color:var(--ink-muted);">
+              <span class="tok-ok" id="legendOk">ตรงบท</span>
+              <span class="tok-miss" id="legendMiss">ตกหล่น</span>
+              <span class="tok-extra" id="legendExtra">พูดเพิ่ม</span>
+            </span>
+          </div>
+          <div id="diffSource" style="font-size:0.8rem;color:var(--ink-soft);margin-bottom:6px;"></div>
+          <div class="diff-box" id="diffBox"></div>
+          <div id="predictBox" style="display:none;margin-top:12px;">
+            <strong style="font-size:0.9rem;">🔮 ฉบับคาดการณ์: สิ่งที่คุณน่าจะตั้งใจพูด</strong>
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin:3px 0 6px;">เดาจากเสียงที่ใกล้กันและรูปประโยคของหัวข้อนี้ คำที่ไฮไลต์คือคำที่ระบบเปลี่ยน ส่วนคำที่คุณเลือกใช้เองจะคงไว้</div>
+            <div class="diff-box en" id="predictText"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+              <button type="button" class="btn btn-sm" id="btnPredictSay">🔊 ฟังทั้งหมด / หยุด</button>
+              <button type="button" class="btn btn-sm" id="btnPredictCopy">คัดลอก</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnPredictUse" style="white-space:normal;">ฉันพูดแบบนี้จริง → ใช้ทั้งหมดเป็น captions</button>
+            </div>
+          </div>
+          <details id="coachBox" open style="display:none;margin-top:12px;">
+            <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;">📝 ตรวจทีละประโยค <span id="coachCount"></span></summary>
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">ระบบตรวจจุดผิดที่พบบ่อยเท่านั้น อาจพลาดหรือแนะนำผิดได้ คุณเป็นคนตัดสินว่าจะใช้หรือไม่</div>
+            <div id="coachList"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- What was actually said, in the Learn & Connect layout -->
+    <section class="after-talk live-only" id="afterTalk">
+      <h3 id="afterHeading">📊 ผลลัพธ์หลังพูด</h3>
+      <div class="room-safe after-state" id="afterState" role="status"></div>
+      <div class="card">
+        <strong style="font-size:0.9rem;">เทียบกับ</strong>
+        <div class="seg-bar" id="compareSeg" style="margin:6px 0 10px;">
+          <button type="button" data-src="free">💡 ประโยคที่ระบบแนะนำ</button><button type="button" data-src="app">📄 บทตัวอย่างในแอป</button><button type="button" data-src="custom">✍️ บทที่เตรียมมา</button>
+        </div>
+        <div id="afterScript"></div>
+        <div class="after-grid"><div id="afterLeft"></div><div id="afterRight"></div></div>
+      </div>
+    </section>
+    <div class="flow-card" id="flowCard" style="display:none;">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="script-head">
+          <div class="script-title">
+            <div class="big-icon" id="flowIcon"></div>
+            <div>
+              <h3 id="flowTitle"></h3>
+              <p id="flowSub"></p>
+            </div>
+          </div>
+          <label id="flowJobWrap" style="max-width:100%;font-size:0.8rem;font-weight:700;color:var(--ink-soft);min-width:0;">อาชีพที่ใช้เทียบ
+            <select id="flowJobSelect" class="voice-select" style="display:block;max-width:100%;margin-top:3px;padding:7px 9px;"></select>
+          </label>
+        </div>
+        <div class="rule-banner" id="flowNotice" role="status" style="display:none;margin-bottom:12px;"></div>
+        <div class="flow-gram" id="flowGram" style="display:none;"><strong id="flowGramHeading">ไวยากรณ์ที่กำหนด</strong><div class="g-kinds" id="flowGramBody"></div></div>
+        <div class="flow-review">
+          <details class="good" id="foldGood"><summary>👍 จุดที่ดี <span id="flowGoodCount"></span></summary><ul id="flowGood"></ul></details>
+          <details class="fix" id="foldFix"><summary>🔧 จุดที่ควรเพิ่มหรือปรับ <span id="flowFixCount"></span></summary><ul id="flowFix"></ul></details>
+        </div>
+        <div class="flow-heard-box" id="flowHeard" style="display:none;"></div>
+        <div class="flow-tips" id="flowTips" style="margin-top:0;"></div>
+      </div>
+
+      <details class="flow-fold" id="foldTables" open>
+        <summary>โครงสร้าง WHAT → HOW → WHY → ENDING และตาราง 9 ช่อง</summary>
+        <div class="seg-bar" id="flowViewSeg" style="margin-top:10px;">
+          <button type="button" data-flow-view="structure">โครงสร้างที่พูด</button>
+          <button type="button" data-flow-view="compare">เทียบกับบททีละคำ</button>
+        </div>
+        <div class="connector-stage flow-stage" id="flowStage">
+          <svg class="connector-svg" id="flowSvg" aria-hidden="true"></svg>
+          <div class="card script-card">
+            <h4 style="margin:0 0 8px;font-size:0.96rem;">สิ่งที่คุณพูด</h4>
+            <div class="meta-row" id="flowMeta" style="align-items:center;"></div>
+            <div id="flowSections"></div>
+          </div>
+          <aside class="card explain-panel">
+            <h4>คุณพูดครบทุกช่องไหม</h4>
+            <p class="explain-hint">คลิกวงกลม <strong>[A], [1–8]</strong> หรือการ์ด เพื่อดูเส้นโยงว่าอยู่ตรงไหนในสิ่งที่พูด</p>
+            <div class="explain-list" id="flowList"></div>
+          </aside>
+        </div>
+      </details>
+    </div>
+
+    <!-- One result: the clip, its captions and the approval -->
+    <div class="card teacher-only" id="watchCard" style="display:none;">
+      <div class="watch-head"><h3 id="watchTitle"></h3><button type="button" class="btn btn-sm" id="btnWatchClose">✕ ปิด</button></div>
+      <div class="hist-sub" id="watchMeta"></div>
+      <div class="room-safe" id="watchState" role="status"></div>
+      <div class="watch-grid">
+        <div><strong id="watchKind" style="font-size:0.9rem;"></strong><video id="watchVideo" controls playsinline preload="metadata"></video></div>
+        <div class="talk-card" id="talkWatch"></div>
+      </div>
+      <details class="talk-more" id="watchType"><summary>พิมพ์แก้ captions ทั้งบรรทัด</summary><div class="cue-list watch-cues" id="watchCues"></div></details>
+      <details class="talk-more"><summary>ดาวน์โหลดวิดีโอแบบอื่น (captions / ความชัด)</summary><div class="vidset" data-vidset="watch"></div><button type="button" class="btn btn-sm" id="btnWatchLook" style="margin-top:8px;">⬇ ดาวน์โหลดวิดีโอแบบนี้</button><div class="hist-sub">แบบที่เลือกจะใช้กับคลิปของคนต่อไปด้วย ไฟล์ที่ทำไว้แล้วไม่เปลี่ยน</div></details>
+      <div class="watch-buttons"><button type="button" class="btn" id="btnWatchSave">บันทึก captions แล้วทำคลิปนี้ใหม่</button><button type="button" class="btn" id="btnWatchOk">✅ อนุมัติ</button></div>
+    </div>
+    <div class="card teacher-only" id="threeCard">
+      <div class="watch-head" style="margin-bottom:10px;"><strong class="eval-head" id="threeHeading" style="margin:0;">เทียบผลประเมิน 3 แบบ (ในเครื่องนี้)</strong><button type="button" class="btn btn-sm" id="btnThreeCsv">ส่งออก CSV</button></div>
+      <div id="threeTable"></div>
+    </div>
+    <!-- EXAM DESK: an empty frame. The parts above are moved into it while the teacher examines on a computer -->
+    <div class="desk" id="desk" data-phase="idle" aria-label="หน้าจอสอบ">
+      <div class="dk-top">
+        <div class="dk-menu"><button type="button" class="btn" id="btnDkMenu" aria-expanded="false" aria-controls="dkMenu">☰ ผู้สอนประเมิน</button>
+          <div class="dk-pop" id="dkMenu" hidden><button type="button" data-dkgo="study">1 เรียนรู้ &amp; เชื่อมโยง</button><button type="button" data-dkgo="cloze">2 ฝึกซ่อนคำตอบ</button><button type="button" data-dkgo="exam">3 พร้อมสอบพูด</button><hr><button type="button" data-dkmode="self">🧑 เปลี่ยนเป็นประเมินตนเอง</button><button type="button" data-dkmode="peer">👥 เปลี่ยนเป็นเพื่อนประเมิน</button><hr><button type="button" id="btnDkHelp">❓ วิธีใช้</button><button type="button" id="btnDkOld">↩ ใช้หน้าจอแบบเดิม</button></div></div>
+        <span id="dkRoom"></span>
+        <div class="dk-safe" id="dkSafe"></div>
+        <button type="button" class="btn dk-mini" id="btnDkMini" hidden></button>
+        <button type="button" class="dk-by" id="dkBy" title="เปลี่ยนชื่อผู้ประเมิน"></button>
+        <button type="button" class="btn" id="btnDkRoom">⚙ ห้องสอบ</button>
+      </div>
+      <div class="dk-body">
+      <div class="dk-main" id="dkMain">
+        <div class="dk-first">
+          <div class="dk-card dk-left" id="dkLeft">
+            <div class="dk-head">
+              <label class="dk-no">เลขที่ <input type="text" id="dkNo" inputmode="numeric" maxlength="4" autocomplete="off" title="พิมพ์เลขที่แล้วกด Enter"></label>
+              <div class="dk-who" id="dkWho" aria-live="polite"></div>
+              <button type="button" class="btn btn-sm" id="btnDkPick" aria-expanded="false" aria-controls="dkPick">🔍 เลือกคน</button>
+              <button type="button" class="btn btn-sm" id="btnDkPrev" aria-label="คนก่อนหน้า">◀</button><button type="button" class="btn btn-sm" id="btnDkNext" aria-label="คนถัดไป">▶</button>
+              <button type="button" class="btn btn-sm" id="btnDkMore" aria-expanded="false" aria-label="ปุ่มเพิ่มเติม">⋯</button>
+              <div class="dk-pickbox" id="dkPick" hidden><input type="search" id="dkSearch" placeholder="พิมพ์ชื่อ รหัส หรือเลขที่" autocomplete="off" aria-label="ค้นหาในห้อง"><div id="dkPickList"></div></div>
+              <div class="dk-more" id="dkMore" hidden><button type="button" class="btn" id="btnDkHow">🎥 เปลี่ยนวิธีอัด</button><button type="button" class="btn" id="btnDkSkip">⏭ ข้ามคิว</button><button type="button" class="btn" id="btnDkAway">🚫 ขาดสอบ</button></div>
+            </div>
+            <div class="dk-topic" id="dkTopic"><span class="dk-chip" id="dkJob"></span></div>
+            <div class="dk-stage" id="dkStage"><div class="dk-blank" id="dkBlank"></div><div class="dk-how" id="dkHow"></div><div class="dk-cards" id="dkCards"></div></div>
+            <div class="dk-talk" id="dkTalk"></div>
+            <div class="dk-bar" id="dkBar">
+              <div class="dk-clock" id="dkClock"></div>
+              <div class="dk-go" id="dkGo"></div>
+              <div class="dk-mic" id="dkMic"></div>
+            </div>
+            <div class="dk-row dk-after" id="dkRow4"><button type="button" class="btn" id="btnDkPlay">▶ ฟังอีกครั้ง</button><button type="button" class="btn" id="btnDkAgain">↺ พูดใหม่</button></div>
+            <div class="dk-upnext" id="dkUpNext"></div>
+          </div>
+          <div class="dk-card dk-right">
+            <div class="dk-title"><h3>ใบให้คะแนน</h3></div>
+            <div id="dkScore"></div>
+            <div class="dk-foot total-bar-desk" id="dkFoot"></div>
+          </div>
+        </div>
+        <div class="dk-hint" id="dkWait"></div>
+        <div class="dk-result" id="dkResult">
+          <div class="dk-card" id="dkClip">
+            <div class="dk-title"><h3 id="dkClipHead">captions และวิดีโอ</h3><span id="dkClipTop"></span></div>
+            <div class="dk-cliprow"><span id="dkState" role="status"></span><span class="dk-chip" id="dkMode"></span><button type="button" class="btn btn-sm" id="btnDkMode">เปลี่ยน</button><button type="button" class="btn btn-sm btn-teal" id="btnDkOk">✅ อนุมัติ</button></div>
+            <div id="dkProof" role="status"></div><div id="dkFile"></div><div id="dkNotes"></div>
+            <div class="dk-noclip live-empty" id="dkNoClip"></div>
+            <div class="dk-opens" id="dkOpens"><button type="button" class="btn btn-sm" data-dkopen="edit" aria-pressed="false">✎ พิมพ์แก้ทั้งบรรทัด · ฟังซ้ำ · เลื่อนเวลา</button><button type="button" class="btn btn-sm" data-dkopen="look" aria-pressed="false">🎨 แบบของวิดีโอ</button><button type="button" class="btn btn-sm" data-dkopen="bar" aria-pressed="false">🏷 แถบชื่อบนวิดีโอ</button></div>
+            <div id="dkPane"></div>
+          </div>
+          <div class="dk-card" id="dkAna"><div class="dk-title"><h3>ผลวิเคราะห์</h3></div></div>
+          <div id="dkNine"></div>
+        </div>
+        <div class="dk-card" id="dkList"><div class="dk-title"><h3>รายชื่อและคิวทำวิดีโอ</h3><span id="dkListBtns"></span></div><details class="dk-hand" id="dkHand"><summary>ไม่มีในรายชื่อ? พิมพ์ชื่อเอง</summary></details></div>
+      </div>
+      <div id="dkWatch"></div>
+      </div>
+      <div class="dk-over" id="dkOver" hidden><div class="dk-drawer" id="dkDrawer" role="dialog" aria-label="ห้องสอบ">
+        <div class="dk-drawhead"><b>⚙ ห้องสอบ</b><button type="button" class="btn" id="btnDkClose" aria-label="ปิด">✕</button></div>
+        <div class="dk-setbody" id="dkSetBody">
+          <div class="dk-ready" id="dkReady" role="status"></div>
+          <details class="dk-set" data-dkset="list"><summary><i aria-hidden="true">📋</i><span><small>รายชื่อ</small><b id="dkV_list"></b></span><em class="btn" id="dkB_list">เปลี่ยน</em></summary><div class="dk-col" id="dkCol1"></div></details>
+          <details class="dk-set" data-dkset="disk"><summary><i aria-hidden="true">📂</i><span><small>เก็บไฟล์ไว้ที่</small><b id="dkV_disk"></b></span><em class="btn" id="dkB_disk">เปลี่ยน</em></summary><div class="dk-col" id="dkColDisk"></div></details>
+          <details class="dk-set" data-dkset="by"><summary><i aria-hidden="true">👤</i><span><small>ผู้ประเมิน</small><b id="dkV_by"></b></span><em class="btn" id="dkB_by">เปลี่ยน</em></summary><div class="dk-col"><div class="hist-sub" id="dkByNote">จำไว้ในเบราว์เซอร์นี้ ครั้งหน้าไม่ต้องพิมพ์</div></div></details>
+          <details class="dk-set" data-dkset="way"><summary><i aria-hidden="true">🎬</i><span><small>หลังพูดจบ</small><b id="dkV_way"></b></span><em class="btn" id="dkB_way">เปลี่ยน</em></summary><div class="dk-col" id="dkCol2"><button type="button" class="dk-way" data-dkway="0"><b>ทำวิดีโอให้เลย แต่รอฉันอนุมัติ</b><span>วิดีโออยู่ใน 2_รออนุมัติ จนกว่าจะกด</span></button><button type="button" class="dk-way" data-dkway="1"><b>ทำให้เสร็จเลย ไม่ต้องอนุมัติ</b><span>ให้คะแนนแล้ว วิดีโอเข้า 2_อนุมัติแล้ว เอง</span></button></div></details>
+          <details class="dk-more-set" id="dkMoreSet"><summary>ตั้งค่าเพิ่มเติม <span>ไม่ต้องแตะก็สอบได้</span></summary><div class="dk-col" id="dkColSet"></div></details>
+          <details class="dk-more-set" id="dkAfterSet"><summary>หลังสอบทั้งห้อง <span>ใช้ตอนสอบครบแล้ว</span></summary><div class="dk-col" id="dkCol3"></div>
+            <details class="dk-fold" id="dkThree"><summary>👥 เทียบผลประเมิน 3 แบบ</summary></details>
+            <details class="dk-fold" id="dkHist"><summary>🗂 ผลที่บันทึกในเครื่องนี้ และส่งออก</summary></details>
+          </details>
+        </div>
+        <div class="dk-setfoot"><div id="dkUnsaved" role="status"></div><button type="button" class="btn btn-primary" id="btnDkSave">💾 บันทึกและกลับไปสอบ</button></div>
+      </div></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="guide-spot" id="guideSpot" style="display:none;" aria-hidden="true"><span class="guide-tag" id="guideTag"></span></div>
+<div class="guide-bar" id="guideBar" style="display:none;" role="region" aria-label="ผู้ช่วยนำทาง"><div class="guide-inner" id="guideInner" aria-live="polite"></div></div>
+<button type="button" class="guide-fab" id="guideFab" style="display:none;">❓ วิธีใช้</button>
+<div class="spot-view" id="spotView" role="dialog" aria-modal="true" aria-label="ตรวจจุดน่าสงสัยทั้งห้อง">
+  <div class="spot-top"><b>🎧 ตรวจจุดน่าสงสัยทั้งห้อง</b><span id="spotCount"></span><label><input type="checkbox" id="spotSmall"> รวมจุดเล็ก (a, the, -s)</label><button type="button" class="btn" data-sp="close">✕ ปิด</button></div>
+  <div class="spot-line"><i id="spotBar"></i></div>
+  <div class="spot-main"><div class="spot-film" id="spotFilm"><video id="spotVideo" playsinline preload="auto"></video></div><div class="spot-card" id="spotBody"></div></div>
+</div>
+<div class="report-view" id="reportView" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-tools"><strong id="reportTitle"></strong><button type="button" class="btn btn-sm" id="btnReportClose">✕ ปิด</button></div>
+  <iframe id="reportFrame" title="ใบรายงานผล"></iframe>
+</div>
+<div class="guide-sheet" id="guideSheet"><div class="sheet-box" id="sheetBox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <h2 id="sheetTitle" tabindex="-1"></h2><div id="sheetBody"></div><div class="sheet-buttons" id="sheetButtons"></div>
+</div></div>
+
+<script src="core/runtime.js?v=2500001"></script>
+<script src="media/inspection.js?v=2500001"></script>
+<script src="reports/download.js?v=2500001"></script>
+<script src="core/app.js?v=2500001"></script>
+</body></html>
